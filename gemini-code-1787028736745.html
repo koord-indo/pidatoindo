@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pengumpulan Naskah Pidato — PORSENI MA Jawa Barat 2026</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 Icons & SheetJS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            kemenag: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    input, select, button { touch-action: manipulation; }
+    .glass-header { background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #059669 100%); }
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      .no-print, header, footer, button, .modal-backdrop { display: none !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- TOP MOBILE HEADER -->
+  <header class="glass-header text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      
+      <!-- Brand (Ketuk 3x untuk Akses Backdoor) -->
+      <div class="flex items-center space-x-3 cursor-pointer select-none" onclick="handleLogoSecretClick()">
+        <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-amber-300 text-lg shadow-inner">
+          <i class="fa-solid fa-scroll"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm font-black tracking-tight leading-none text-white">PORSENI MA JABAR</h1>
+            <span class="px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-extrabold text-[9px]">2026</span>
+          </div>
+          <p class="text-[11px] text-emerald-100/90 mt-0.5">Pengumpulan Naskah Pidato B. Indonesia</p>
+        </div>
+      </div>
+
+      <!-- Tombol Gembok Akses Panitia -->
+      <button onclick="openPanitiaLoginModal()" class="w-9 h-9 rounded-xl bg-black/20 hover:bg-black/30 border border-white/20 text-emerald-100 flex items-center justify-center transition active:scale-95" title="Akses Panitia">
+        <i class="fa-solid fa-lock text-xs"></i>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- MAIN SINGLE SCREEN CONTENT -->
+  <main class="max-w-xl w-full mx-auto px-4 py-5 flex-1 space-y-4">
+
+    <!-- Progress Status Bar -->
+    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+        <span class="text-xs text-slate-600 font-medium">Status Berkas Masuk:</span>
+      </div>
+      <div class="text-xs font-bold text-emerald-700 font-mono bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200" id="headerProgressText">
+        0 / 54 Kontingen
+      </div>
+    </div>
+
+    <!-- FORMULIR UTAMA PENGUMPULAN -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+      
+      <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i>
+          Formulir Kirim Link Naskah
+        </h2>
+        <p class="text-xs text-slate-500 mt-0.5">Pilih kontingen daerah Anda dan masukkan link Google Drive naskah.</p>
+      </div>
+
+      <form id="submissionForm" onsubmit="handleFormSubmit(event)" class="space-y-3.5">
+
+        <!-- 1. Daerah -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            Asal Kontingen (Kota / Kabupaten) <span class="text-rose-500">*</span>
+          </label>
+          <select id="formDaerah" required onchange="onContingentSelected()" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white text-xs sm:text-sm font-semibold text-slate-800 outline-none transition">
+            <option value="">-- Pilih Kota / Kabupaten --</option>
+          </select>
+        </div>
+
+        <!-- 2. Kategori -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            Kategori Peserta <span class="text-rose-500">*</span>
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center justify-center gap-2 bg-slate-50 has-[:checked]:bg-emerald-50 has-[:checked]:border-emerald-500 has-[:checked]:text-emerald-800 transition">
+              <input type="radio" name="kategoriRadio" value="PUTRA" checked onchange="onContingentSelected()" class="text-emerald-600">
+              <span class="text-xs font-bold">PUTRA (MA)</span>
+            </label>
+            <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center justify-center gap-2 bg-slate-50 has-[:checked]:bg-pink-50 has-[:checked]:border-pink-500 has-[:checked]:text-pink-800 transition">
+              <input type="radio" name="kategoriRadio" value="PUTRI" onchange="onContingentSelected()" class="text-pink-600">
+              <span class="text-xs font-bold">PUTRI (MA)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. Nomor Undian (Auto Synced) -->
+        <div class="grid grid-cols-2 gap-2.5 p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200/80">
+          <div>
+            <span class="block text-[10.5px] font-bold text-emerald-800 uppercase">No. Tampil Resmi</span>
+            <input type="text" id="formNoTampil" readonly value="--" class="w-full bg-transparent font-mono font-black text-emerald-700 text-lg outline-none cursor-default">
+          </div>
+          <div>
+            <span class="block text-[10.5px] font-bold text-slate-500 uppercase">No. Tarik Undian</span>
+            <input type="text" id="formNoTarik" readonly value="--" class="w-full bg-transparent font-mono font-bold text-slate-600 text-sm outline-none cursor-default">
+          </div>
+        </div>
+
+        <!-- 4. Nama & Asal MA -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            Nama Lengkap Peserta <span class="text-rose-500">*</span>
+          </label>
+          <input type="text" id="formNama" placeholder="Nama lengkap siswa/i peserta..." required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white text-xs sm:text-sm text-slate-800 outline-none transition">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            Asal Madrasah Aliyah (MA) <span class="text-rose-500">*</span>
+          </label>
+          <input type="text" id="formMadrasah" placeholder="Contoh: MAN 1 Bogor / MAS Cipasung..." required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white text-xs sm:text-sm text-slate-800 outline-none transition">
+        </div>
+
+        <!-- 5. Judul Pidato -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            Judul Naskah Pidato Bahasa Indonesia <span class="text-rose-500">*</span>
+          </label>
+          <input type="text" id="formJudul" placeholder="Masukkan judul pidato..." required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white text-xs sm:text-sm text-slate-800 outline-none transition">
+        </div>
+
+        <!-- 6. Link Google Drive -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
+          <label class="block text-xs font-black text-amber-950 flex items-center gap-1.5">
+            <i class="fa-brands fa-google-drive text-amber-600 text-sm"></i>
+            <span>Link Google Drive Berkas Naskah (PDF/Word)</span>
+            <span class="text-rose-500">*</span>
+          </label>
+          
+          <input type="url" id="formDriveLink" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-amber-300 focus:border-amber-600 text-xs sm:text-sm text-slate-800 font-mono outline-none shadow-inner">
+
+          <p class="text-[11px] text-amber-800 leading-snug flex items-start gap-1">
+            <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 shrink-0"></i>
+            <span>Pastikan akses link Drive diatur ke: <b>"Siapa saja yang memiliki link dapat melihat"</b>.</span>
+          </p>
+        </div>
+
+        <!-- 7. No WhatsApp -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            No. WhatsApp Pembina / Peserta (Opsional)
+          </label>
+          <div class="relative">
+            <i class="fa-brands fa-whatsapp absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600"></i>
+            <input type="tel" id="formWhatsapp" placeholder="08xxxxxxxxxx" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white text-xs sm:text-sm text-slate-800 outline-none transition">
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-black text-sm shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Kirim Berkas Naskah Sekarang</span>
+        </button>
+
+      </form>
+    </div>
+
+    <!-- CEK STATUS ACCORDION -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">
+      <div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleStatusSearch()">
+        <span class="text-xs font-bold text-slate-700 flex items-center gap-2">
+          <i class="fa-solid fa-magnifying-glass text-emerald-600"></i>
+          Cek Status Pengumpulan Kontingen Anda
+        </span>
+        <i id="searchChevron" class="fa-solid fa-chevron-down text-slate-400 text-xs transition"></i>
+      </div>
+
+      <div id="statusSearchBox" class="hidden pt-2 space-y-2">
+        <input type="text" id="searchContingentInput" oninput="filterStatusChecker()" placeholder="Ketik nama daerah..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs outline-none">
+        <div id="statusResultList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= MODAL LOGIN BACKDOOR PANITIA ================= -->
+  <div id="panitiaLoginModal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm border border-slate-200 shadow-2xl space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl mx-auto mb-2">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900">Akses Khusus Panitia</h3>
+        <p class="text-xs text-slate-500">Masukkan PIN Keamanan untuk membuka panel verifikasi.</p>
+      </div>
+
+      <form onsubmit="handlePanitiaLogin(event)" class="space-y-3">
+        <div>
+          <input type="password" id="panitiaPinInput" placeholder="Masukkan PIN..." required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-center font-mono font-bold text-sm tracking-widest outline-none focus:border-emerald-600">
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closePanitiaLoginModal()" class="w-1/2 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">Batal</button>
+          <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-md">Buka Panel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL PANEL VERIFIKASI PANITIA ================= -->
+  <div id="panitiaDashboardModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex-col">
+    <div class="bg-slate-900 text-white flex-1 flex flex-col w-full max-w-4xl mx-auto shadow-2xl overflow-hidden md:my-4 md:rounded-3xl border border-slate-800">
+      
+      <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <div>
+            <h3 class="text-sm font-bold text-white">Panel Verifikasi Panitia (54 Naskah)</h3>
+            <p class="text-[11px] text-slate-400">Pemeriksaan Google Drive & Validasi Berkas</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="exportToExcel()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1">
+            <i class="fa-solid fa-file-excel"></i> Excel
+          </button>
+          <button onclick="closePanitiaDashboard()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2 p-3 bg-slate-950/70 border-b border-slate-800 text-center font-mono">
+        <div class="p-2 rounded-xl bg-slate-900"><span class="text-[10px] text-slate-400 block">TOTAL</span><b class="text-sm">54</b></div>
+        <div class="p-2 rounded-xl bg-slate-900"><span class="text-[10px] text-emerald-400 block">MASUK</span><b id="bkSubmitted" class="text-sm text-emerald-400">0</b></div>
+        <div class="p-2 rounded-xl bg-slate-900"><span class="text-[10px] text-amber-400 block">LOLOS</span><b id="bkVerified" class="text-sm text-amber-400">0</b></div>
+        <div class="p-2 rounded-xl bg-slate-900"><span class="text-[10px] text-rose-400 block">BELUM</span><b id="bkPending" class="text-sm text-rose-400">54</b></div>
+      </div>
+
+      <div class="p-3 bg-slate-900 border-b border-slate-800 flex flex-wrap gap-2">
+        <input type="text" id="bkSearchInput" oninput="renderBackdoorList()" placeholder="Cari daerah / nomor..." class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 outline-none flex-1 min-w-[150px]">
+        <select id="bkFilterKategori" onchange="renderBackdoorList()" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 outline-none">
+          <option value="ALL">Semua Gender</option>
+          <option value="PUTRA">Putra</option>
+          <option value="PUTRI">Putri</option>
+        </select>
+        <select id="bkFilterStatus" onchange="renderBackdoorList()" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 outline-none">
+          <option value="ALL">Semua Status</option>
+          <option value="TERKUMPUL">Sudah Masuk</option>
+          <option value="TERVERIFIKASI">Terverifikasi</option>
+          <option value="BELUM">Belum Kirim</option>
+        </select>
+      </div>
+
+      <!-- List Peserta 54 Kontingen -->
+      <div id="backdoorParticipantList" class="p-3 sm:p-4 overflow-y-auto flex-1 space-y-2.5"></div>
+
+      <div class="p-3 bg-slate-950 border-t border-slate-800 flex justify-between text-xs">
+        <button onclick="loadSampleDemoData()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-amber-300 font-bold">
+          <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Muat Demo
+        </button>
+        <button onclick="closePanitiaDashboard()" class="px-4 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold">Tutup Panel</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC & 54 PARTICIPANTS DATABASE -->
+  <script>
+    // Matrix 54 Peserta: [NoTampil, NoTarik, "Daerah", "Kategori"]
+    const RAW_PARTICIPANTS = [
+      [1, 7, "KAB. BOGOR", "PUTRA"], [2, 6, "KAB. BEKASI", "PUTRI"],
+      [3, 31, "KAB. SUKABUMI", "PUTRA"], [4, 40, "KOTA BANJAR", "PUTRI"],
+      [5, 21, "KAB. KUNINGAN", "PUTRA"], [6, 16, "KAB. GARUT", "PUTRI"],
+      [7, 49, "KOTA DEPOK", "PUTRA"], [8, 34, "KAB. SUMEDANG", "PUTRI"],
+      [9, 1, "KAB. BANDUNG", "PUTRA"], [10, 46, "KOTA CIMAHI", "PUTRI"],
+      [11, 53, "KOTA TASIKMALAYA", "PUTRA"], [12, 26, "KAB. PANGANDARAN", "PUTRI"],
+      [13, 13, "KAB. CIREBON", "PUTRA"], [14, 32, "KAB. SUKABUMI", "PUTRI"],
+      [15, 27, "KAB. PURWAKARTA", "PUTRA"], [16, 8, "KAB. BOGOR", "PUTRI"],
+      [17, 5, "KAB. BEKASI", "PUTRA"], [18, 54, "KOTA TASIKMALAYA", "PUTRI"],
+      [19, 41, "KOTA BEKASI", "PUTRA"], [20, 14, "KAB. CIREBON", "PUTRI"],
+      [21, 39, "KOTA BANJAR", "PUTRA"], [22, 44, "KOTA BOGOR", "PUTRI"],
+      [23, 33, "KAB. SUMEDANG", "PUTRA"], [24, 12, "KAB. CIANJUR", "PUTRI"],
+      [25, 43, "KOTA BOGOR", "PUTRA"], [26, 4, "KAB. BANDUNG BARAT", "PUTRI"],
+      [27, 25, "KAB. PANGANDARAN", "PUTRA"], [28, 10, "KAB. CIAMIS", "PUTRI"],
+      [29, 9, "KAB. CIAMIS", "PUTRA"], [30, 38, "KOTA BANDUNG", "PUTRI"],
+      [31, 35, "KAB. TASIKMALAYA", "PUTRA"], [32, 36, "KAB. TASIKMALAYA", "PUTRI"],
+      [33, 23, "KAB. MAJALENGKA", "PUTRA"], [34, 2, "KAB. BANDUNG", "PUTRI"],
+      [35, 47, "KOTA CIREBON", "PUTRA"], [36, 48, "KOTA CIREBON", "PUTRI"],
+      [37, 51, "KOTA SUKABUMI", "PUTRA"], [38, 28, "KAB. PURWAKARTA", "PUTRI"],
+      [39, 37, "KOTA BANDUNG", "PUTRA"], [40, 42, "KOTA BEKASI", "PUTRI"],
+      [41, 17, "KAB. INDRAMAYU", "PUTRA"], [42, 52, "KOTA SUKABUMI", "PUTRI"],
+      [43, 45, "KOTA CIMAHI", "PUTRA"], [44, 50, "KOTA DEPOK", "PUTRI"],
+      [45, 19, "KAB. KARAWANG", "PUTRA"], [46, 24, "KAB. MAJALENGKA", "PUTRI"],
+      [47, 15, "KAB. GARUT", "PUTRA"], [48, 30, "KAB. SUBANG", "PUTRI"],
+      [49, 11, "KAB. CIANJUR", "PUTRA"], [50, 22, "KAB. KUNINGAN", "PUTRI"],
+      [51, 3, "KAB. BANDUNG BARAT", "PUTRA"], [52, 20, "KAB. KARAWANG", "PUTRI"],
+      [53, 29, "KAB. SUBANG", "PUTRA"], [54, 18, "KAB. INDRAMAYU", "PUTRI"]
+    ];
+
+    const OFFICIAL_PARTICIPANTS = RAW_PARTICIPANTS.map(p => ({
+      noTampil: p[0], noTarik: p[1], daerah: p[2], kategori: p[3]
+    }));
+
+    const STORAGE_KEY = 'porseni_pidato_gdrive_2026_db';
+    let db = {};
+    let secretClicks = 0;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initDb();
+      populateDropdown();
+      onContingentSelected();
+      renderPublicStatus();
+    });
+
+    function initDb() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { db = JSON.parse(saved); } catch(e) { db = {}; }
+      }
+      OFFICIAL_PARTICIPANTS.forEach(p => {
+        const key = `${p.daerah}_${p.kategori}`;
+        if (!db[key]) {
+          db[key] = {
+            noTarik: p.noTarik, noTampil: p.noTampil, daerah: p.daerah, kategori: p.kategori,
+            nama: '', madrasah: '', judul: '', driveLink: '', whatsapp: '',
+            status: 'BELUM', submittedAt: null
+          };
+        }
+      });
+      saveDb();
+    }
+
+    function saveDb() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+
+    function populateDropdown() {
+      const sel = document.getElementById('formDaerah');
+      const unique = [...new Set(OFFICIAL_PARTICIPANTS.map(p => p.daerah))].sort();
+      sel.innerHTML = '<option value="">-- Pilih Kota / Kabupaten --</option>';
+      unique.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d; opt.textContent = d;
+        sel.appendChild(opt);
+      });
+    }
+
+    function onContingentSelected() {
+      const d = document.getElementById('formDaerah').value;
+      const k = document.querySelector('input[name="kategoriRadio"]:checked')?.value || 'PUTRA';
+      if (!d) return;
+
+      const p = OFFICIAL_PARTICIPANTS.find(x => x.daerah === d && x.kategori === k);
+      if (p) {
+        document.getElementById('formNoTampil').value = `#${p.noTampil}`;
+        document.getElementById('formNoTarik').value = `${p.noTarik}`;
+
+        const key = `${d}_${k}`;
+        const sub = db[key];
+        document.getElementById('formNama').value = sub?.nama || '';
+        document.getElementById('formMadrasah').value = sub?.madrasah || '';
+        document.getElementById('formJudul').value = sub?.judul || '';
+        document.getElementById('formDriveLink').value = sub?.driveLink || '';
+        document.getElementById('formWhatsapp').value = sub?.whatsapp || '';
+      }
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const d = document.getElementById('formDaerah').value;
+      const k = document.querySelector('input[name="kategoriRadio"]:checked')?.value;
+      const link = document.getElementById('formDriveLink').value.trim();
+
+      if (!d || !k) return alert('Pilih asal daerah kontingen!');
+      if (!link.startsWith('http')) return alert('Masukkan link Google Drive yang valid!');
+
+      const key = `${d}_${k}`;
+      const p = OFFICIAL_PARTICIPANTS.find(x => x.daerah === d && x.kategori === k);
+
+      db[key] = {
+        noTarik: p.noTarik, noTampil: p.noTampil, daerah: d, kategori: k,
+        nama: document.getElementById('formNama').value.trim(),
+        madrasah: document.getElementById('formMadrasah').value.trim(),
+        judul: document.getElementById('formJudul').value.trim(),
+        driveLink: link,
+        whatsapp: document.getElementById('formWhatsapp').value.trim(),
+        status: (db[key]?.status === 'TERVERIFIKASI') ? 'TERVERIFIKASI' : 'TERKUMPUL',
+        submittedAt: new Date().toISOString()
+      };
+
+      saveDb();
+      renderPublicStatus();
+
+      try { confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } }); } catch(err){}
+      alert(`Terima kasih!\n\nNaskah kontingen ${d} (${k}) No. Tampil #${p.noTampil} telah berhasil dikirimkan.`);
+    }
+
+    function renderPublicStatus() {
+      let count = 0;
+      Object.values(db).forEach(item => {
+        if (item.driveLink && item.status !== 'BELUM') count++;
+      });
+      document.getElementById('headerProgressText').textContent = `${count} / 54 Kontingen`;
+      filterStatusChecker();
+    }
+
+    function toggleStatusSearch() {
+      document.getElementById('statusSearchBox').classList.toggle('hidden');
+      document.getElementById('searchChevron').classList.toggle('rotate-180');
+      filterStatusChecker();
+    }
+
+    function filterStatusChecker() {
+      const q = document.getElementById('searchContingentInput').value.toLowerCase().trim();
+      const container = document.getElementById('statusResultList');
+      container.innerHTML = '';
+
+      const list = OFFICIAL_PARTICIPANTS.map(p => db[`${p.daerah}_${p.kategori}`] || p).sort((a,b) => a.noTampil - b.noTampil);
+      list.forEach(item => {
+        if (q && !item.daerah.toLowerCase().includes(q) && !String(item.noTampil).includes(q)) return;
+
+        let st = '<span class="text-rose-600 font-bold text-[10.5px]">🔴 Belum Kirim</span>';
+        if (item.status === 'TERVERIFIKASI') st = '<span class="text-emerald-600 font-bold text-[10.5px]">🟢 Terverifikasi Lolos</span>';
+        else if (item.driveLink) st = '<span class="text-amber-600 font-bold text-[10.5px]">🟡 Naskah Diterima</span>';
+
+        const row = document.createElement('div');
+        row.className = 'p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs';
+        row.innerHTML = `
+          <div><b class="font-mono text-slate-800">#${item.noTampil} ${item.daerah}</b> <span class="text-[10px] text-slate-500">(${item.kategori})</span></div>
+          ${st}
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // BACKDOOR LOGIN — PIN: 2026
+    function handleLogoSecretClick() {
+      secretClicks++;
+      if (secretClicks >= 3) {
+        secretClicks = 0;
+        openPanitiaLoginModal();
+      }
+      setTimeout(() => { secretClicks = 0; }, 1500);
+    }
+
+    function openPanitiaLoginModal() {
+      document.getElementById('panitiaLoginModal').classList.remove('hidden');
+      document.getElementById('panitiaLoginModal').classList.add('flex');
+    }
+
+    function closePanitiaLoginModal() {
+      document.getElementById('panitiaLoginModal').classList.add('hidden');
+      document.getElementById('panitiaLoginModal').classList.remove('flex');
+    }
+
+    function handlePanitiaLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('panitiaPinInput').value.trim();
+      if (pin === '2026') {
+        closePanitiaLoginModal();
+        openPanitiaDashboard();
+      } else {
+        alert('PIN Keamanan Salah!');
+      }
+    }
+
+    function openPanitiaDashboard() {
+      document.getElementById('panitiaDashboardModal').classList.remove('hidden');
+      document.getElementById('panitiaDashboardModal').classList.add('flex');
+      renderBackdoorList();
+    }
+
+    function closePanitiaDashboard() {
+      document.getElementById('panitiaDashboardModal').classList.add('hidden');
+      document.getElementById('panitiaDashboardModal').classList.remove('flex');
+    }
+
+    function renderBackdoorList() {
+      const q = document.getElementById('bkSearchInput').value.toLowerCase().trim();
+      const kat = document.getElementById('bkFilterKategori').value;
+      const st = document.getElementById('bkFilterStatus').value;
+
+      let subCount = 0, verCount = 0;
+      Object.values(db).forEach(item => {
+        if (item.driveLink && item.status !== 'BELUM') subCount++;
+        if (item.status === 'TERVERIFIKASI') verCount++;
+      });
+      document.getElementById('bkSubmitted').textContent = subCount;
+      document.getElementById('bkVerified').textContent = verCount;
+      document.getElementById('bkPending').textContent = 54 - subCount;
+
+      const list = OFFICIAL_PARTICIPANTS.map(p => db[`${p.daerah}_${p.kategori}`] || p).sort((a,b) => a.noTampil - b.noTampil);
+      const container = document.getElementById('backdoorParticipantList');
+      container.innerHTML = '';
+
+      list.forEach(item => {
+        if (kat !== 'ALL' && item.kategori !== kat) return;
+        if (st !== 'ALL') {
+          if (st === 'TERKUMPUL' && (!item.driveLink || item.status === 'BELUM')) return;
+          if (st === 'BELUM' && (item.driveLink && item.status !== 'BELUM')) return;
+          if (st === 'TERVERIFIKASI' && item.status !== 'TERVERIFIKASI') return;
+        }
+        if (q && !item.daerah.toLowerCase().includes(q) && !String(item.noTampil).includes(q)) return;
+
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2 text-xs';
+        
+        let stBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300">Belum Kirim</span>';
+        if (item.status === 'TERVERIFIKASI') stBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300">🟢 Lolos</span>';
+        else if (item.driveLink) stBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300">🟡 Masuk</span>';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="font-mono font-bold text-indigo-400">#${item.noTampil}</span>
+              <span class="font-bold text-slate-100 ml-1">${item.daerah}</span>
+              <span class="text-[10px] ${item.kategori==='PUTRA'?'text-blue-400':'text-pink-400'} font-semibold">(${item.kategori})</span>
+              <div class="text-[11px] text-slate-400 mt-0.5">Nama: <b>${item.nama || '-'}</b> • MA: ${item.madrasah || '-'}</div>
+              <div class="text-[11px] text-slate-300 italic mt-0.5">"${item.judul || 'Belum ada judul'}"</div>
+            </div>
+            <div>${stBadge}</div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+              ${item.driveLink ? `
+                <a href="${item.driveLink}" target="_blank" class="px-2.5 py-1 rounded-xl bg-amber-600/20 hover:bg-amber-600 text-amber-300 hover:text-white border border-amber-500/30 text-xs font-bold transition flex items-center gap-1">
+                  <i class="fa-brands fa-google-drive"></i> Buka Drive Naskah
+                </a>
+              ` : `<span class="text-slate-600 text-[11px]">Belum ada link</span>`}
+
+              ${item.whatsapp ? `
+                <a href="https://wa.me/${item.whatsapp.replace(/[^0-9]/g,'')}" target="_blank" class="px-2.5 py-1 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold flex items-center gap-1">
+                  <i class="fa-brands fa-whatsapp"></i> WA
+                </a>
+              ` : ''}
+            </div>
+
+            <div class="flex gap-1">
+              <button onclick="setVerificationStatus('${item.daerah}', '${item.kategori}', 'TERVERIFIKASI')" class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-xs font-bold">Lolos</button>
+              <button onclick="setVerificationStatus('${item.daerah}', '${item.kategori}', 'BELUM')" class="px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 text-xs">Reset</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function setVerificationStatus(daerah, kategori, newStatus) {
+      const key = `${daerah}_${kategori}`;
+      if (!db[key]) return;
+      db[key].status = newStatus;
+      saveDb();
+      renderBackdoorList();
+      renderPublicStatus();
+    }
+
+    function exportToExcel() {
+      const headers = ['No. Tampil', 'No. Tarik', 'Kontingen Daerah', 'Kategori', 'Nama Peserta', 'Asal Madrasah', 'Judul Pidato', 'Link Google Drive', 'No. WA', 'Status'];
+      const rows = OFFICIAL_PARTICIPANTS.map(p => {
+        const sub = db[`${p.daerah}_${p.kategori}`] || {};
+        return [p.noTampil, p.noTarik, p.daerah, p.kategori, sub.nama||'', sub.madrasah||'', sub.judul||'', sub.driveLink||'', sub.whatsapp||'', sub.status||'BELUM'];
+      }).sort((a,b) => a[0] - b[0]);
+
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Rekap 54 Peserta");
+      XLSX.writeFile(wb, "Rekap_Naskah_Pidato_PORSENI_2026.xlsx");
+    }
+
+    function loadSampleDemoData() {
+      const samples = [
+        ["KAB. BOGOR", "PUTRA", "Ahmad Faiz", "MAN 1 Bogor", "Wasathiyah Islam", "https://drive.google.com/file/d/sample1/view", "081234567890"],
+        ["KAB. BEKASI", "PUTRI", "Siti Nurhaliza", "MAN 2 Bekasi", "Pemuda Madrasah di Era AI", "https://drive.google.com/file/d/sample2/view", "082345678901"],
+        ["KOTA BANDUNG", "PUTRI", "Nabila Syakira", "MAN 1 Kota Bandung", "Bangga Berbahasa Indonesia", "https://drive.google.com/file/d/sample3/view", "083456789012"]
+      ];
+      samples.forEach(s => {
+        const key = `${s[0]}_${s[1]}`;
+        const p = OFFICIAL_PARTICIPANTS.find(x => x.daerah === s[0] && x.kategori === s[1]);
+        if (p) {
+          db[key] = {
+            noTarik: p.noTarik, noTampil: p.noTampil, daerah: s[0], kategori: s[1],
+            nama: s[2], madrasah: s[3], judul: s[4], driveLink: s[5], whatsapp: s[6],
+            status: "TERVERIFIKASI", submittedAt: new Date().toISOString()
+          };
+        }
+      });
+      saveDb();
+      renderBackdoorList();
+      renderPublicStatus();
+    }
+  </script>
+</body>
+</html>
